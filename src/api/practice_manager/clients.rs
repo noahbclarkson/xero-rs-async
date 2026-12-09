@@ -210,6 +210,30 @@ impl<'a> ClientsResource<'a> {
             .await
     }
 
+    /// Update a contact's details, naming the client the update is for.
+    ///
+    /// XPM refuses [`Self::update_contact`] on a contact linked to more than one
+    /// client ("Multiple clients have been found for this contact, need to
+    /// specify clientUuid in request"); this sends the same request with
+    /// `?clientUuid=`.
+    ///
+    /// * `uuid` – the contact's UUID.
+    /// * `client_uuid` – the client the update is for.
+    ///
+    /// The caller supplies the full `<Contact>` XML body.
+    pub async fn update_contact_for_client(
+        &self,
+        uuid: Uuid,
+        client_uuid: Uuid,
+        xml_body: &str,
+    ) -> Result<(), XeroError> {
+        let path = format!("/client.api/contact/{uuid}?clientUuid={client_uuid}");
+        self.api
+            .client
+            .send_request_xml_empty_response(Method::PUT, &path, Some(xml_body))
+            .await
+    }
+
     /// Create a new contact and add it to a client.
     ///
     /// The caller supplies the full `<Contact>` XML body (must include
